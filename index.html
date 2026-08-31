@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="apple-touch-icon" href="IMG_5816.png">
+
+<link rel="apple-touch-icon" href="IMG_5816.png">
 
 <meta charset="utf-8">
 
@@ -551,7 +552,9 @@ min-width:72px
 Budget
 </div>
 
-<div class="title" id="monthTitle">
+<div
+class="title"
+id="monthTitle">
 September
 </div>
 
@@ -704,33 +707,67 @@ placeholder="Search spending...">
 <script>
 
 const months=[
-"January","February","March","April","May","June",
-"July","August","September","October","November","December"
+"January",
+"February",
+"March",
+"April",
+"May",
+"June",
+"July",
+"August",
+"September",
+"October",
+"November",
+"December"
 ];
 
 const seed=[
-["Eating/drinking out",200,[
+[
+"Eating/drinking out",
+200,
+[
 [10.30,"pub"],
 [40.85,"pub lunch"]
-]],
+]
+],
 
-["Takeaways",100,[
+[
+"Takeaways",
+100,
+[
 [9.31,"McDonald's"]
-]],
+]
+],
 
-["Clothes",100,[
+[
+"Clothes",
+100,
+[
 [4.99,"t shirt"]
-]],
+]
+],
 
-["Diesel",170,[]],
+[
+"Diesel",
+170,
+[]
+],
 
-["Misc",100,[
+[
+"Misc",
+100,
+[
 [4.40,"parking"]
-]],
+]
+],
 
-["Amz",null,[
+[
+"Amz",
+null,
+[
 [4.75,"coffee"]
-]]
+]
+]
 ];
 
 let data=
@@ -749,11 +786,14 @@ data[current]=seed.map(
 
 name,
 allocated,
+
 items:items.map(
 ([amount,desc])=>({
+
 amount,
 desc,
 date:null
+
 })
 )
 
@@ -762,15 +802,18 @@ date:null
 }
 
 const money=n=>
-new Intl.NumberFormat("en-GB",{
-
+new Intl.NumberFormat(
+"en-GB",
+{
 style:"currency",
 currency:"GBP"
-
-}).format(n);
+}
+).format(n);
 
 const esc=s=>
-String(s).replace(/[&<>"']/g,c=>({
+String(s).replace(
+/[&<>"']/g,
+c=>({
 
 "&":"&amp;",
 "<":"&lt;",
@@ -778,7 +821,8 @@ String(s).replace(/[&<>"']/g,c=>({
 '"':"&quot;",
 "'":"&#39;"
 
-}[c]));
+}[c])
+);
 
 function persist(){
 
@@ -791,6 +835,104 @@ localStorage.setItem(
 "henryBudgetMonth",
 current
 );
+
+}
+
+/*
+Update dashboard numbers without rebuilding
+the category inputs. This keeps the iPhone
+keyboard open while typing.
+*/
+
+function updateDashboard(){
+
+let allocated=0;
+let spent=0;
+
+data[current].forEach(c=>{
+
+const s=c.items.reduce(
+(a,x)=>
+a+Math.max(
+0,
+Number(x.amount)||0
+),
+0
+);
+
+spent+=s;
+
+if(c.allocated!==null){
+
+allocated+=Math.max(
+0,
+Number(c.allocated)||0
+);
+
+}
+
+});
+
+const remaining=
+allocated-spent;
+
+const percentage=
+allocated>0
+?Math.round(
+(spent/allocated)*100
+)
+:0;
+
+document.getElementById(
+"allocated"
+).textContent=
+money(allocated);
+
+document.getElementById(
+"spent"
+).textContent=
+money(spent);
+
+document.getElementById(
+"remaining"
+).textContent=
+money(remaining);
+
+document.getElementById(
+"progressPercent"
+).textContent=
+percentage+"%";
+
+const progressBar=
+document.getElementById(
+"progressBar"
+);
+
+progressBar.style.width=
+Math.min(
+100,
+Math.max(
+0,
+percentage
+)
+)+"%";
+
+if(percentage>=100){
+
+progressBar.style.background=
+"#dc2626";
+
+}else if(percentage>=75){
+
+progressBar.style.background=
+"#f59e0b";
+
+}else{
+
+progressBar.style.background=
+"#16a34a";
+
+}
 
 }
 
@@ -813,7 +955,8 @@ items:[]
 
 function changeMonth(direction){
 
-let index=months.indexOf(current);
+let index=
+months.indexOf(current);
 
 index+=direction;
 
@@ -823,7 +966,8 @@ index=months.length-1;
 if(index>=months.length)
 index=0;
 
-current=months[index];
+current=
+months[index];
 
 ensureMonth();
 
@@ -860,30 +1004,24 @@ return "green";
 function render(){
 
 const cats=
-document.getElementById("cats");
+document.getElementById(
+"cats"
+);
 
 cats.innerHTML="";
 
-let allocated=0;
-let spent=0;
+data[current].forEach(
+(c,ci)=>{
 
-data[current].forEach((c,ci)=>{
-
-const s=c.items.reduce(
+const s=
+c.items.reduce(
 (a,x)=>
-a+Math.max(
+a+
+Math.max(
 0,
 Number(x.amount)||0
 ),
 0
-);
-
-spent+=s;
-
-if(c.allocated!==null)
-allocated+=Math.max(
-0,
-Number(c.allocated)||0
 );
 
 const r=
@@ -895,9 +1033,12 @@ const status=
 getStatus(c,s);
 
 const sec=
-document.createElement("section");
+document.createElement(
+"section"
+);
 
-sec.className="cat "+status;
+sec.className=
+"cat "+status;
 
 sec.innerHTML=`
 
@@ -940,6 +1081,7 @@ class="alloc"
 type="number"
 min="0"
 step="0.01"
+inputmode="decimal"
 value="${c.allocated??""}"
 placeholder="Open">
 
@@ -951,7 +1093,9 @@ placeholder="Open">
 Spent
 </div>
 
-<div class="calc">
+<div
+class="calc"
+data-spent>
 ${money(s)}
 </div>
 
@@ -964,11 +1108,14 @@ Remaining
 </div>
 
 <div
-class="calc ${r!==null&&r<0?"negative":""}">
+class="calc ${r!==null&&r<0?"negative":""}"
+data-remaining>
 
-${r===null
+${
+r===null
 ?'<span class="open">Open</span>'
-:money(r)}
+:money(r)
+}
 
 </div>
 
@@ -986,10 +1133,14 @@ ${r===null
 `;
 
 const toggle=
-sec.querySelector(".toggle");
+sec.querySelector(
+".toggle"
+);
 
 const body=
-sec.querySelector(".catbody");
+sec.querySelector(
+".catbody"
+);
 
 toggle.addEventListener(
 "click",
@@ -1012,14 +1163,20 @@ String(!open)
 });
 
 const entries=
-sec.querySelector(".entries");
+sec.querySelector(
+".entries"
+);
 
-c.items.forEach((x,ii)=>{
+c.items.forEach(
+(x,ii)=>{
 
 const row=
-document.createElement("div");
+document.createElement(
+"div"
+);
 
-row.className="entry";
+row.className=
+"entry";
 
 row.innerHTML=`
 
@@ -1028,6 +1185,7 @@ class="amount"
 type="number"
 min="0"
 step="0.01"
+inputmode="decimal"
 value="${Number(x.amount)||0}"
 aria-label="Amount">
 
@@ -1045,8 +1203,17 @@ title="Delete spending">
 
 `;
 
-row.querySelector(".amount")
-.addEventListener(
+const amountInput=
+row.querySelector(
+".amount"
+);
+
+const descInput=
+row.querySelector(
+".desc"
+);
+
+amountInput.addEventListener(
 "input",
 e=>{
 
@@ -1056,12 +1223,68 @@ Number(e.target.value)||0
 );
 
 persist();
-render();
+
+/*
+Update only the visible
+calculations. Do NOT render().
+*/
+
+const newSpent=
+c.items.reduce(
+(a,item)=>
+a+
+Math.max(
+0,
+Number(item.amount)||0
+),
+0
+);
+
+const newRemaining=
+c.allocated===null
+?null
+:c.allocated-newSpent;
+
+row.closest(".cat")
+.querySelector(
+"[data-spent]"
+).textContent=
+money(newSpent);
+
+const remainingElement=
+row.closest(".cat")
+.querySelector(
+"[data-remaining]"
+);
+
+if(newRemaining===null){
+
+remainingElement.innerHTML=
+'<span class="open">Open</span>';
+
+}else{
+
+remainingElement.textContent=
+money(newRemaining);
+
+remainingElement.classList.toggle(
+"negative",
+newRemaining<0
+);
+
+}
+
+updateCategoryStatus(
+row.closest(".cat"),
+c,
+newSpent
+);
+
+updateDashboard();
 
 });
 
-row.querySelector(".desc")
-.addEventListener(
+descInput.addEventListener(
 "input",
 e=>{
 
@@ -1071,14 +1294,19 @@ persist();
 
 });
 
-row.querySelector(".delete")
-.addEventListener(
+row.querySelector(
+".delete"
+).addEventListener(
 "click",
 ()=>{
 
-c.items.splice(ii,1);
+c.items.splice(
+ii,
+1
+);
 
 persist();
+
 render();
 
 });
@@ -1087,8 +1315,9 @@ entries.appendChild(row);
 
 });
 
-sec.querySelector(".catname")
-.addEventListener(
+sec.querySelector(
+".catname"
+).addEventListener(
 "input",
 e=>{
 
@@ -1098,8 +1327,9 @@ persist();
 
 });
 
-sec.querySelector(".alloc")
-.addEventListener(
+sec.querySelector(
+".alloc"
+).addEventListener(
 "input",
 e=>{
 
@@ -1112,12 +1342,61 @@ Number(e.target.value)||0
 );
 
 persist();
-render();
+
+/*
+Do not render here.
+This keeps the keyboard open.
+*/
+
+const spentNow=
+c.items.reduce(
+(a,x)=>
+a+
+Math.max(
+0,
+Number(x.amount)||0
+),
+0
+);
+
+const remainingElement=
+sec.querySelector(
+"[data-remaining]"
+);
+
+if(c.allocated===null){
+
+remainingElement.innerHTML=
+'<span class="open">Open</span>';
+
+}else{
+
+const newRemaining=
+c.allocated-spentNow;
+
+remainingElement.textContent=
+money(newRemaining);
+
+remainingElement.classList.toggle(
+"negative",
+newRemaining<0
+);
+
+}
+
+updateCategoryStatus(
+sec,
+c,
+spentNow
+);
+
+updateDashboard();
 
 });
 
-sec.querySelector(".delete")
-.addEventListener(
+sec.querySelector(
+".delete"
+).addEventListener(
 "click",
 ()=>{
 
@@ -1125,17 +1404,22 @@ if(confirm(
 "Delete this category?"
 )){
 
-data[current].splice(ci,1);
+data[current].splice(
+ci,
+1
+);
 
 persist();
+
 render();
 
 }
 
 });
 
-sec.querySelector(".add")
-.addEventListener(
+sec.querySelector(
+".add"
+).addEventListener(
 "click",
 ()=>openAdd(ci)
 );
@@ -1152,65 +1436,34 @@ document.getElementById(
 "monthName"
 ).textContent=current;
 
-document.getElementById(
-"allocated"
-).textContent=
-money(allocated);
+updateDashboard();
 
-document.getElementById(
-"spent"
-).textContent=
-money(spent);
-
-const remaining=
-allocated-spent;
-
-document.getElementById(
-"remaining"
-).textContent=
-money(remaining);
-
-const percentage=
-allocated>0
-?Math.round(
-(spent/allocated)*100
-)
-:0;
-
-document.getElementById(
-"progressPercent"
-).textContent=
-percentage+"%";
-
-const progressBar=
-document.getElementById(
-"progressBar"
-);
-
-progressBar.style.width=
-Math.min(
-100,
-Math.max(0,percentage)
-)+"%";
-
-if(percentage>=100){
-
-progressBar.style.background=
-"#dc2626";
-
-}else if(percentage>=75){
-
-progressBar.style.background=
-"#f59e0b";
-
-}else{
-
-progressBar.style.background=
-"#16a34a";
+renderHistory();
 
 }
 
-renderHistory();
+function updateCategoryStatus(
+element,
+category,
+spent
+){
+
+element.classList.remove(
+"green",
+"orange",
+"red"
+);
+
+const status=
+getStatus(
+category,
+spent
+);
+
+if(status)
+element.classList.add(
+status
+);
 
 }
 
@@ -1236,9 +1489,11 @@ const query=
 
 let transactions=[];
 
-data[current].forEach(c=>{
+data[current].forEach(
+c=>{
 
-c.items.forEach(x=>{
+c.items.forEach(
+x=>{
 
 transactions.push({
 
@@ -1263,7 +1518,8 @@ x.date||null
 if(query){
 
 transactions=
-transactions.filter(x=>
+transactions.filter(
+x=>
 
 x.desc
 .toLowerCase()
@@ -1277,7 +1533,8 @@ x.category
 
 }
 
-transactions.sort((a,b)=>{
+transactions.sort(
+(a,b)=>{
 
 if(!a.date&&!b.date)
 return 0;
@@ -1288,7 +1545,9 @@ return 1;
 if(!b.date)
 return -1;
 
-return b.date.localeCompare(a.date);
+return b.date.localeCompare(
+a.date
+);
 
 });
 
@@ -1310,7 +1569,8 @@ return;
 
 const groups={};
 
-transactions.forEach(x=>{
+transactions.forEach(
+x=>{
 
 const key=
 x.date||"unknown";
@@ -1322,16 +1582,21 @@ groups[key].push(x);
 
 });
 
-Object.keys(groups).forEach(date=>{
+Object.keys(groups).forEach(
+date=>{
 
 const group=
-document.createElement("div");
+document.createElement(
+"div"
+);
 
 group.className=
 "historygroup";
 
 const heading=
-document.createElement("div");
+document.createElement(
+"div"
+);
 
 heading.className=
 "historydate";
@@ -1344,7 +1609,9 @@ heading.textContent=
 }else{
 
 const d=
-new Date(date+"T00:00:00");
+new Date(
+date+"T00:00:00"
+);
 
 heading.textContent=
 d.toLocaleDateString(
@@ -1358,12 +1625,17 @@ month:"long"
 
 }
 
-group.appendChild(heading);
+group.appendChild(
+heading
+);
 
-groups[date].forEach(x=>{
+groups[date].forEach(
+x=>{
 
 const row=
-document.createElement("div");
+document.createElement(
+"div"
+);
 
 row.className=
 "historyitem";
@@ -1400,12 +1672,16 @@ list.appendChild(group);
 
 function openAdd(ci){
 
-const c=data[current][ci];
+const c=
+data[current][ci];
 
 const bg=
-document.createElement("div");
+document.createElement(
+"div"
+);
 
-bg.className="modalbg";
+bg.className=
+"modalbg";
 
 bg.innerHTML=`
 
@@ -1464,21 +1740,28 @@ Add spending
 </div>
 `;
 
-document.body.appendChild(bg);
+document.body.appendChild(
+bg
+);
 
 const a=
-bg.querySelector("#newAmount");
+bg.querySelector(
+"#newAmount"
+);
 
 const d=
-bg.querySelector("#newDesc");
+bg.querySelector(
+"#newDesc"
+);
 
 setTimeout(
 ()=>a.focus(),
 50
 );
 
-bg.querySelector("#cancel")
-.onclick=
+bg.querySelector(
+"#cancel"
+).onclick=
 ()=>bg.remove();
 
 bg.onclick=e=>{
@@ -1488,8 +1771,10 @@ bg.remove();
 
 };
 
-bg.querySelector("#save")
-.onclick=()=>{
+bg.querySelector(
+"#save"
+).onclick=
+()=>{
 
 const amount=
 Number(a.value);
@@ -1497,6 +1782,7 @@ Number(a.value);
 if(!(amount>0)){
 
 a.focus();
+
 return;
 
 }
@@ -1547,7 +1833,8 @@ document.getElementById(
 "historyBody"
 );
 
-historyToggle.onclick=()=>{
+historyToggle.onclick=
+()=>{
 
 const open=
 historyBody.style.display!=="none";
@@ -1587,7 +1874,8 @@ document.getElementById(
 
 document.getElementById(
 "addcat"
-).onclick=()=>{
+).onclick=
+()=>{
 
 data[current].push({
 
