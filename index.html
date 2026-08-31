@@ -166,19 +166,32 @@ margin-top:7px
 .progress-bar{
 height:100%;
 width:0%;
-background:#111827;
+background:#16a34a;
 border-radius:99px;
-transition:width .25s ease
+transition:width .25s ease,background .25s ease
 }
 
-/* Categories */
+/* Category status colours */
 
 .cat{
 background:#fff;
 border-radius:20px;
 padding:15px;
 margin:12px 0;
-box-shadow:0 2px 12px #00000009
+box-shadow:0 2px 12px #00000009;
+border-left:5px solid transparent
+}
+
+.cat.green{
+border-left-color:#16a34a
+}
+
+.cat.orange{
+border-left-color:#f59e0b
+}
+
+.cat.red{
+border-left-color:#dc2626
 }
 
 .cathead{
@@ -615,6 +628,28 @@ render();
 
 }
 
+function getStatus(c,spent){
+
+if(c.allocated===null)
+return "";
+
+const allocated=Number(c.allocated)||0;
+
+if(allocated<=0)
+return "";
+
+const percentage=(spent/allocated)*100;
+
+if(percentage>=100)
+return "red";
+
+if(percentage>=75)
+return "orange";
+
+return "green";
+
+}
+
 function render(){
 
 const cats=document.getElementById("cats");
@@ -640,9 +675,11 @@ const r=c.allocated===null
 ?null
 :c.allocated-s;
 
+const status=getStatus(c,s);
+
 const sec=document.createElement("section");
 
-sec.className="cat";
+sec.className="cat "+status;
 
 sec.innerHTML=`
 
@@ -881,8 +918,24 @@ const percentage=allocated>0
 document.getElementById("progressPercent")
 .textContent=percentage+"%";
 
-document.getElementById("progressBar")
-.style.width=Math.min(100,Math.max(0,percentage))+"%";
+const progressBar=document.getElementById("progressBar");
+
+progressBar.style.width=
+Math.min(100,Math.max(0,percentage))+"%";
+
+if(percentage>=100){
+
+progressBar.style.background="#dc2626";
+
+}else if(percentage>=75){
+
+progressBar.style.background="#f59e0b";
+
+}else{
+
+progressBar.style.background="#16a34a";
+
+}
 
 }
 
