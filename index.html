@@ -2,22 +2,35 @@
 <html lang="en">
 <head>
   <link rel="apple-touch-icon" href="IMG_5816.png">
+
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1,viewport-fit=cover">
+
 <meta name="theme-color" content="#111827">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Budget">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+content="black-translucent">
+
+<meta name="apple-mobile-web-app-title"
+content="Budget">
+
 <title>Budget</title>
 
 <style>
+
 :root{
 font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
 color:#111827;
 background:#f3f4f6
 }
 
-*{box-sizing:border-box}
+*{
+box-sizing:border-box
+}
 
 body{
 margin:0;
@@ -57,6 +70,15 @@ color:#6b7280
 font-size:27px;
 font-weight:750;
 margin-top:2px
+}
+
+/* Prevent iPhone input zoom */
+
+select,
+input,
+button{
+font:inherit;
+font-size:16px
 }
 
 /* Month navigation */
@@ -242,7 +264,8 @@ width:100%;
 border:1px solid #e5e7eb;
 background:#f8fafc;
 border-radius:12px;
-padding:9px
+padding:9px;
+font-size:16px
 }
 
 .small{
@@ -271,7 +294,8 @@ margin:7px 0
 border:1px solid #e5e7eb;
 background:#f8fafc;
 border-radius:11px;
-padding:9px
+padding:9px;
+font-size:16px
 }
 
 .amount{
@@ -362,7 +386,8 @@ background:#f8fafc;
 border-radius:12px;
 padding:10px 12px;
 margin-bottom:12px;
-outline:none
+outline:none;
+font-size:16px
 }
 
 .historygroup{
@@ -460,7 +485,8 @@ width:100%;
 padding:13px;
 border:1px solid #d1d5db;
 border-radius:13px;
-margin-top:5px
+margin-top:5px;
+font-size:16px
 }
 
 .actions{
@@ -507,6 +533,7 @@ min-width:72px
 }
 
 }
+
 </style>
 </head>
 
@@ -519,21 +546,34 @@ min-width:72px
 <div class="topline">
 
 <div>
-<div class="kicker">Budget</div>
-<div class="title" id="monthTitle">September</div>
+
+<div class="kicker">
+Budget
+</div>
+
+<div class="title" id="monthTitle">
+September
+</div>
+
 </div>
 
 <div class="monthnav">
 
-<button id="prevMonth" aria-label="Previous month">
+<button
+id="prevMonth"
+aria-label="Previous month">
 ‹
 </button>
 
-<div class="monthname" id="monthName">
+<div
+class="monthname"
+id="monthName">
 September
 </div>
 
-<button id="nextMonth" aria-label="Next month">
+<button
+id="nextMonth"
+aria-label="Next month">
 ›
 </button>
 
@@ -549,7 +589,9 @@ September
 Remaining this month
 </div>
 
-<div class="remaining-value" id="remaining">
+<div
+class="remaining-value"
+id="remaining">
 £0.00
 </div>
 
@@ -561,7 +603,9 @@ Remaining this month
 Allocated
 </div>
 
-<div class="summary-value" id="allocated">
+<div
+class="summary-value"
+id="allocated">
 £0.00
 </div>
 
@@ -573,7 +617,9 @@ Allocated
 Spent
 </div>
 
-<div class="summary-value" id="spent">
+<div
+class="summary-value"
+id="spent">
 £0.00
 </div>
 
@@ -587,7 +633,9 @@ Spent
 Budget used
 </div>
 
-<div class="progress-percent" id="progressPercent">
+<div
+class="progress-percent"
+id="progressPercent">
 0%
 </div>
 
@@ -595,7 +643,10 @@ Budget used
 
 <div class="progress">
 
-<div class="progress-bar" id="progressBar"></div>
+<div
+class="progress-bar"
+id="progressBar">
+</div>
 
 </div>
 
@@ -607,7 +658,9 @@ Budget used
 
 <div id="cats"></div>
 
-<button class="addcat" id="addcat">
+<button
+class="addcat"
+id="addcat">
 ＋ Add category
 </button>
 
@@ -680,34 +733,44 @@ const seed=[
 ]]
 ];
 
-let data=JSON.parse(localStorage.getItem("henryBudgetV1")||"null")||{};
+let data=
+JSON.parse(
+localStorage.getItem("henryBudgetV1")||"null"
+)||{};
 
-let current=localStorage.getItem("henryBudgetMonth")||"September";
+let current=
+localStorage.getItem("henryBudgetMonth")
+||"September";
 
 if(!data[current]){
 
-data[current]=seed.map(([name,allocated,items])=>({
+data[current]=seed.map(
+([name,allocated,items])=>({
 
 name,
 allocated,
-items:items.map(([amount,desc])=>({
+items:items.map(
+([amount,desc])=>({
 amount,
 desc,
 date:null
-}))
+})
+)
 
 }));
 
 }
 
-const money=n=>new Intl.NumberFormat("en-GB",{
+const money=n=>
+new Intl.NumberFormat("en-GB",{
 
 style:"currency",
 currency:"GBP"
 
 }).format(n);
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({
+const esc=s=>
+String(s).replace(/[&<>"']/g,c=>({
 
 "&":"&amp;",
 "<":"&lt;",
@@ -775,12 +838,14 @@ function getStatus(c,spent){
 if(c.allocated===null)
 return "";
 
-const allocated=Number(c.allocated)||0;
+const allocated=
+Number(c.allocated)||0;
 
 if(allocated<=0)
 return "";
 
-const percentage=(spent/allocated)*100;
+const percentage=
+(spent/allocated)*100;
 
 if(percentage>=100)
 return "red";
@@ -794,7 +859,8 @@ return "green";
 
 function render(){
 
-const cats=document.getElementById("cats");
+const cats=
+document.getElementById("cats");
 
 cats.innerHTML="";
 
@@ -804,22 +870,32 @@ let spent=0;
 data[current].forEach((c,ci)=>{
 
 const s=c.items.reduce(
-(a,x)=>a+Math.max(0,Number(x.amount)||0),
+(a,x)=>
+a+Math.max(
+0,
+Number(x.amount)||0
+),
 0
 );
 
 spent+=s;
 
 if(c.allocated!==null)
-allocated+=Math.max(0,Number(c.allocated)||0);
+allocated+=Math.max(
+0,
+Number(c.allocated)||0
+);
 
-const r=c.allocated===null
+const r=
+c.allocated===null
 ?null
 :c.allocated-s;
 
-const status=getStatus(c,s);
+const status=
+getStatus(c,s);
 
-const sec=document.createElement("section");
+const sec=
+document.createElement("section");
 
 sec.className="cat "+status;
 
@@ -847,7 +923,9 @@ title="Delete category">
 
 </div>
 
-<div class="catbody" style="display:none">
+<div
+class="catbody"
+style="display:none">
 
 <div class="grid">
 
@@ -885,7 +963,8 @@ ${money(s)}
 Remaining
 </div>
 
-<div class="calc ${r!==null&&r<0?"negative":""}">
+<div
+class="calc ${r!==null&&r<0?"negative":""}">
 
 ${r===null
 ?'<span class="open">Open</span>'
@@ -906,17 +985,24 @@ ${r===null
 </div>
 `;
 
-const toggle=sec.querySelector(".toggle");
+const toggle=
+sec.querySelector(".toggle");
 
-const body=sec.querySelector(".catbody");
+const body=
+sec.querySelector(".catbody");
 
-toggle.addEventListener("click",()=>{
+toggle.addEventListener(
+"click",
+()=>{
 
-const open=body.style.display!=="none";
+const open=
+body.style.display!=="none";
 
-body.style.display=open?"none":"block";
+body.style.display=
+open?"none":"block";
 
-toggle.textContent=open?"›":"⌄";
+toggle.textContent=
+open?"›":"⌄";
 
 toggle.setAttribute(
 "aria-expanded",
@@ -925,11 +1011,13 @@ String(!open)
 
 });
 
-const entries=sec.querySelector(".entries");
+const entries=
+sec.querySelector(".entries");
 
 c.items.forEach((x,ii)=>{
 
-const row=document.createElement("div");
+const row=
+document.createElement("div");
 
 row.className="entry";
 
@@ -958,7 +1046,9 @@ title="Delete spending">
 `;
 
 row.querySelector(".amount")
-.addEventListener("input",e=>{
+.addEventListener(
+"input",
+e=>{
 
 x.amount=Math.max(
 0,
@@ -971,7 +1061,9 @@ render();
 });
 
 row.querySelector(".desc")
-.addEventListener("input",e=>{
+.addEventListener(
+"input",
+e=>{
 
 x.desc=e.target.value;
 
@@ -980,7 +1072,9 @@ persist();
 });
 
 row.querySelector(".delete")
-.addEventListener("click",()=>{
+.addEventListener(
+"click",
+()=>{
 
 c.items.splice(ii,1);
 
@@ -994,7 +1088,9 @@ entries.appendChild(row);
 });
 
 sec.querySelector(".catname")
-.addEventListener("input",e=>{
+.addEventListener(
+"input",
+e=>{
 
 c.name=e.target.value;
 
@@ -1003,12 +1099,17 @@ persist();
 });
 
 sec.querySelector(".alloc")
-.addEventListener("input",e=>{
+.addEventListener(
+"input",
+e=>{
 
 c.allocated=
 e.target.value===""
 ?null
-:Math.max(0,Number(e.target.value)||0);
+:Math.max(
+0,
+Number(e.target.value)||0
+);
 
 persist();
 render();
@@ -1016,9 +1117,13 @@ render();
 });
 
 sec.querySelector(".delete")
-.addEventListener("click",()=>{
+.addEventListener(
+"click",
+()=>{
 
-if(confirm("Delete this category?")){
+if(confirm(
+"Delete this category?"
+)){
 
 data[current].splice(ci,1);
 
@@ -1030,52 +1135,78 @@ render();
 });
 
 sec.querySelector(".add")
-.addEventListener("click",()=>openAdd(ci));
+.addEventListener(
+"click",
+()=>openAdd(ci)
+);
 
 cats.appendChild(sec);
 
 });
 
-document.getElementById("monthTitle")
-.textContent=current;
+document.getElementById(
+"monthTitle"
+).textContent=current;
 
-document.getElementById("monthName")
-.textContent=current;
+document.getElementById(
+"monthName"
+).textContent=current;
 
-document.getElementById("allocated")
-.textContent=money(allocated);
+document.getElementById(
+"allocated"
+).textContent=
+money(allocated);
 
-document.getElementById("spent")
-.textContent=money(spent);
+document.getElementById(
+"spent"
+).textContent=
+money(spent);
 
-const remaining=allocated-spent;
+const remaining=
+allocated-spent;
 
-document.getElementById("remaining")
-.textContent=money(remaining);
+document.getElementById(
+"remaining"
+).textContent=
+money(remaining);
 
-const percentage=allocated>0
-?Math.round((spent/allocated)*100)
+const percentage=
+allocated>0
+?Math.round(
+(spent/allocated)*100
+)
 :0;
 
-document.getElementById("progressPercent")
-.textContent=percentage+"%";
+document.getElementById(
+"progressPercent"
+).textContent=
+percentage+"%";
 
-const progressBar=document.getElementById("progressBar");
+const progressBar=
+document.getElementById(
+"progressBar"
+);
 
 progressBar.style.width=
-Math.min(100,Math.max(0,percentage))+"%";
+Math.min(
+100,
+Math.max(0,percentage)
+)+"%";
 
 if(percentage>=100){
 
-progressBar.style.background="#dc2626";
+progressBar.style.background=
+"#dc2626";
 
 }else if(percentage>=75){
 
-progressBar.style.background="#f59e0b";
+progressBar.style.background=
+"#f59e0b";
 
 }else{
 
-progressBar.style.background="#16a34a";
+progressBar.style.background=
+"#16a34a";
 
 }
 
@@ -1085,14 +1216,23 @@ renderHistory();
 
 function renderHistory(){
 
-const list=document.getElementById("historyList");
+const list=
+document.getElementById(
+"historyList"
+);
 
-const search=document.getElementById("historySearch");
+const search=
+document.getElementById(
+"historySearch"
+);
 
 if(!list)
 return;
 
-const query=(search?.value||"").trim().toLowerCase();
+const query=
+(search?.value||"")
+.trim()
+.toLowerCase();
 
 let transactions=[];
 
@@ -1102,13 +1242,17 @@ c.items.forEach(x=>{
 
 transactions.push({
 
-amount:Number(x.amount)||0,
+amount:
+Number(x.amount)||0,
 
-desc:x.desc||"Spending",
+desc:
+x.desc||"Spending",
 
-category:c.name||"Category",
+category:
+c.name||"Category",
 
-date:x.date||null
+date:
+x.date||null
 
 });
 
@@ -1118,11 +1262,16 @@ date:x.date||null
 
 if(query){
 
-transactions=transactions.filter(x=>
+transactions=
+transactions.filter(x=>
 
-x.desc.toLowerCase().includes(query) ||
+x.desc
+.toLowerCase()
+.includes(query)||
 
-x.category.toLowerCase().includes(query)
+x.category
+.toLowerCase()
+.includes(query)
 
 );
 
@@ -1130,7 +1279,7 @@ x.category.toLowerCase().includes(query)
 
 transactions.sort((a,b)=>{
 
-if(!a.date && !b.date)
+if(!a.date&&!b.date)
 return 0;
 
 if(!a.date)
@@ -1163,7 +1312,8 @@ const groups={};
 
 transactions.forEach(x=>{
 
-const key=x.date||"unknown";
+const key=
+x.date||"unknown";
 
 if(!groups[key])
 groups[key]=[];
@@ -1174,23 +1324,30 @@ groups[key].push(x);
 
 Object.keys(groups).forEach(date=>{
 
-const group=document.createElement("div");
+const group=
+document.createElement("div");
 
-group.className="historygroup";
+group.className=
+"historygroup";
 
-const heading=document.createElement("div");
+const heading=
+document.createElement("div");
 
-heading.className="historydate";
+heading.className=
+"historydate";
 
 if(date==="unknown"){
 
-heading.textContent="Date not recorded";
+heading.textContent=
+"Date not recorded";
 
 }else{
 
-const d=new Date(date+"T00:00:00");
+const d=
+new Date(date+"T00:00:00");
 
-heading.textContent=d.toLocaleDateString(
+heading.textContent=
+d.toLocaleDateString(
 "en-GB",
 {
 weekday:"long",
@@ -1205,9 +1362,11 @@ group.appendChild(heading);
 
 groups[date].forEach(x=>{
 
-const row=document.createElement("div");
+const row=
+document.createElement("div");
 
-row.className="historyitem";
+row.className=
+"historyitem";
 
 row.innerHTML=`
 
@@ -1243,7 +1402,8 @@ function openAdd(ci){
 
 const c=data[current][ci];
 
-const bg=document.createElement("div");
+const bg=
+document.createElement("div");
 
 bg.className="modalbg";
 
@@ -1306,14 +1466,20 @@ Add spending
 
 document.body.appendChild(bg);
 
-const a=bg.querySelector("#newAmount");
+const a=
+bg.querySelector("#newAmount");
 
-const d=bg.querySelector("#newDesc");
+const d=
+bg.querySelector("#newDesc");
 
-setTimeout(()=>a.focus(),50);
+setTimeout(
+()=>a.focus(),
+50
+);
 
 bg.querySelector("#cancel")
-.onclick=()=>bg.remove();
+.onclick=
+()=>bg.remove();
 
 bg.onclick=e=>{
 
@@ -1325,7 +1491,8 @@ bg.remove();
 bg.querySelector("#save")
 .onclick=()=>{
 
-const amount=Number(a.value);
+const amount=
+Number(a.value);
 
 if(!(amount>0)){
 
@@ -1338,9 +1505,14 @@ c.items.push({
 
 amount,
 
-desc:d.value.trim()||"Spending",
+desc:
+d.value.trim()||
+"Spending",
 
-date:new Date().toISOString().split("T")[0]
+date:
+new Date()
+.toISOString()
+.split("T")[0]
 
 });
 
@@ -1352,28 +1524,39 @@ render();
 
 };
 
-d.addEventListener("keydown",e=>{
+d.addEventListener(
+"keydown",
+e=>{
 
 if(e.key==="Enter")
-bg.querySelector("#save").click();
+bg.querySelector(
+"#save"
+).click();
 
 });
 
 }
 
 const historyToggle=
-document.getElementById("historyToggle");
+document.getElementById(
+"historyToggle"
+);
 
 const historyBody=
-document.getElementById("historyBody");
+document.getElementById(
+"historyBody"
+);
 
 historyToggle.onclick=()=>{
 
-const open=historyBody.style.display!=="none";
+const open=
+historyBody.style.display!=="none";
 
-historyBody.style.display=open?"none":"block";
+historyBody.style.display=
+open?"none":"block";
 
-historyToggle.textContent=open?"›":"⌄";
+historyToggle.textContent=
+open?"›":"⌄";
 
 historyToggle.setAttribute(
 "aria-expanded",
@@ -1382,21 +1565,29 @@ String(!open)
 
 };
 
-document.getElementById("historySearch")
-.addEventListener("input",()=>{
+document.getElementById(
+"historySearch"
+).addEventListener(
+"input",
+()=>{
 
 renderHistory();
 
 });
 
-document.getElementById("prevMonth")
-.onclick=()=>changeMonth(-1);
+document.getElementById(
+"prevMonth"
+).onclick=
+()=>changeMonth(-1);
 
-document.getElementById("nextMonth")
-.onclick=()=>changeMonth(1);
+document.getElementById(
+"nextMonth"
+).onclick=
+()=>changeMonth(1);
 
-document.getElementById("addcat")
-.onclick=()=>{
+document.getElementById(
+"addcat"
+).onclick=()=>{
 
 data[current].push({
 
