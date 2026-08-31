@@ -171,6 +171,8 @@ border-radius:99px;
 transition:width .25s ease
 }
 
+/* Categories */
+
 .cat{
 background:#fff;
 border-radius:20px;
@@ -195,11 +197,27 @@ flex:1;
 outline:none
 }
 
+.toggle{
+width:38px;
+height:38px;
+padding:0;
+background:#f3f4f6;
+color:#6b7280;
+font-size:20px;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-shrink:0
+}
+
+.catbody{
+margin-top:11px
+}
+
 .grid{
 display:grid;
 grid-template-columns:1fr 1fr 1fr;
-gap:7px;
-margin-top:11px
+gap:7px
 }
 
 .field{
@@ -636,12 +654,21 @@ value="${esc(c.name)}"
 aria-label="Category name">
 
 <button
+class="toggle"
+aria-label="Expand category"
+aria-expanded="false">
+›
+</button>
+
+<button
 class="delete"
 title="Delete category">
 ×
 </button>
 
 </div>
+
+<div class="catbody" style="display:none">
 
 <div class="grid">
 
@@ -696,7 +723,28 @@ ${r===null
 <button class="add">
 ＋ Add spending
 </button>
+
+</div>
 `;
+
+const toggle=sec.querySelector(".toggle");
+
+const body=sec.querySelector(".catbody");
+
+toggle.addEventListener("click",()=>{
+
+const open=body.style.display!=="none";
+
+body.style.display=open?"none":"block";
+
+toggle.textContent=open?"›":"⌄";
+
+toggle.setAttribute(
+"aria-expanded",
+String(!open)
+);
+
+});
 
 const entries=sec.querySelector(".entries");
 
