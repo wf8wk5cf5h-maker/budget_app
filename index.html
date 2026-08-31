@@ -13,8 +13,8 @@
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:#111827;background:#f3f4f6}
 *{box-sizing:border-box}
 body{margin:0;background:#f3f4f6}
-.app{max-width:720px;margin:auto;padding:18px 14px 40px}
-.top{background:white;border-radius:22px;padding:18px;box-shadow:0 2px 12px #0000000b;margin-bottom:14px}
+.app{max-width:720px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 14px 40px}
+.top{background:white;border-radius:22px;padding:18px;box-shadow:0 2px 12px #0000000b;margin-bottom:14px;position:sticky;top:env(safe-area-inset-top);z-index:10}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .kicker{font-size:13px;color:#6b7280}
 .title{font-size:27px;font-weight:750;margin-top:2px}
