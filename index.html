@@ -342,170 +342,7 @@ color:#6b7280
 color:#b91c1c
 }
 
-/* Spending graphs */
-
-.graphs{
-background:#fff;
-border-radius:20px;
-padding:15px;
-margin:12px 0;
-box-shadow:0 2px 12px #00000009
-}
-
-.graphhead{
-display:flex;
-align-items:center;
-gap:8px
-}
-
-.graphtitle{
-font-size:19px;
-font-weight:700;
-flex:1
-}
-
-.graphtoggle{
-width:38px;
-height:38px;
-padding:0;
-background:#f3f4f6;
-color:#6b7280;
-font-size:20px;
-display:flex;
-align-items:center;
-justify-content:center
-}
-
-.graphbody{
-margin-top:16px
-}
-
-.graphbox{
-margin-bottom:22px
-}
-
-.graphboxtitle{
-font-size:14px;
-font-weight:700;
-margin-bottom:12px
-}
-
-.barrow{
-display:flex;
-align-items:center;
-gap:8px;
-margin:9px 0
-}
-
-.barlabel{
-width:105px;
-font-size:12px;
-color:#4b5563;
-white-space:nowrap;
-overflow:hidden;
-text-overflow:ellipsis
-}
-
-.bartrack{
-flex:1;
-height:20px;
-background:#f1f5f9;
-border-radius:7px;
-overflow:hidden
-}
-
-.barfill{
-height:100%;
-width:0;
-background:#6366f1;
-border-radius:7px;
-transition:width .3s ease
-}
-
-.barvalue{
-width:65px;
-text-align:right;
-font-size:12px;
-font-weight:700
-}
-
-.graphempty{
-font-size:13px;
-color:#9ca3af;
-padding:8px 0
-}
-
-/* Spending over time */
-
-.linechart{
-width:100%;
-height:180px;
-position:relative;
-background:#f8fafc;
-border-radius:14px;
-overflow:hidden
-}
-
-.chartgrid{
-position:absolute;
-left:38px;
-right:12px;
-top:15px;
-bottom:30px;
-display:flex;
-flex-direction:column;
-justify-content:space-between
-}
-
-.gridline{
-height:1px;
-background:#e5e7eb;
-width:100%
-}
-
-.chartsvg{
-position:absolute;
-left:38px;
-right:12px;
-top:15px;
-bottom:30px;
-width:calc(100% - 50px);
-height:calc(100% - 45px);
-overflow:visible
-}
-
-.chartlabels{
-position:absolute;
-left:38px;
-right:12px;
-bottom:7px;
-height:16px;
-display:flex;
-justify-content:space-between
-}
-
-.chartlabel{
-font-size:9px;
-color:#9ca3af
-}
-
-.chartzero{
-position:absolute;
-left:6px;
-bottom:26px;
-font-size:9px;
-color:#9ca3af
-}
-
-.chartmax{
-position:absolute;
-left:6px;
-top:11px;
-font-size:9px;
-color:#9ca3af
-}
-
-/* Spending history */
+/* Spending History */
 
 .history{
 background:#fff;
@@ -602,6 +439,95 @@ font-weight:700
 }
 
 .historyempty{
+font-size:13px;
+color:#9ca3af;
+padding:8px 0
+}
+
+/* Spending Overview */
+
+.graphs{
+background:#fff;
+border-radius:20px;
+padding:15px;
+margin:12px 0;
+box-shadow:0 2px 12px #00000009
+}
+
+.graphhead{
+display:flex;
+align-items:center;
+gap:8px
+}
+
+.graphtitle{
+font-size:19px;
+font-weight:700;
+flex:1
+}
+
+.graphtoggle{
+width:38px;
+height:38px;
+padding:0;
+background:#f3f4f6;
+color:#6b7280;
+font-size:20px;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+.graphbody{
+margin-top:16px
+}
+
+.graphboxtitle{
+font-size:14px;
+font-weight:700;
+margin-bottom:12px
+}
+
+.barrow{
+display:flex;
+align-items:center;
+gap:8px;
+margin:9px 0
+}
+
+.barlabel{
+width:105px;
+font-size:12px;
+color:#4b5563;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis
+}
+
+.bartrack{
+flex:1;
+height:20px;
+background:#f1f5f9;
+border-radius:7px;
+overflow:hidden
+}
+
+.barfill{
+height:100%;
+width:0;
+background:#6366f1;
+border-radius:7px;
+transition:width .3s ease
+}
+
+.barvalue{
+width:65px;
+text-align:right;
+font-size:12px;
+font-weight:700
+}
+
+.graphempty{
 font-size:13px;
 color:#9ca3af;
 padding:8px 0
@@ -712,6 +638,8 @@ width:58px
 <body>
 
 <main class="app" id="app">
+
+<!-- DASHBOARD -->
 
 <section class="top">
 
@@ -830,110 +758,7 @@ id="progressBar">
 
 </section>
 
-<!-- Spending graphs -->
-
-<section class="graphs">
-
-<div class="graphhead">
-
-<div class="graphtitle">
-📊 Spending Overview
-</div>
-
-<button
-class="graphtoggle"
-id="graphsToggle"
-aria-label="Expand spending graphs"
-aria-expanded="false">
-›
-</button>
-
-</div>
-
-<div
-class="graphbody"
-id="graphsBody"
-style="display:none">
-
-<div class="graphbox">
-
-<div class="graphboxtitle">
-Spending by Category
-</div>
-
-<div id="categoryGraph"></div>
-
-</div>
-
-<div class="graphbox">
-
-<div class="graphboxtitle">
-Spending Over Time
-</div>
-
-<div
-class="linechart"
-id="timeGraph">
-
-<div
-class="chartgrid"
-id="chartGrid">
-
-<div class="gridline"></div>
-<div class="gridline"></div>
-<div class="gridline"></div>
-<div class="gridline"></div>
-
-</div>
-
-<div
-class="chartmax"
-id="chartMax">
-£0
-</div>
-
-<div
-class="chartzero">
-£0
-</div>
-
-<svg
-class="chartsvg"
-id="chartSvg"
-viewBox="0 0 100 100"
-preserveAspectRatio="none">
-
-<polyline
-id="chartLine"
-fill="none"
-stroke="#6366f1"
-stroke-width="2"
-stroke-linecap="round"
-stroke-linejoin="round"
-points="">
-</polyline>
-
-<polygon
-id="chartArea"
-fill="#6366f1"
-opacity=".10"
-points="">
-</polygon>
-
-</svg>
-
-<div
-class="chartlabels"
-id="chartLabels">
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
+<!-- CATEGORIES -->
 
 <div id="cats"></div>
 
@@ -943,7 +768,7 @@ id="addcat">
 ＋ Add category
 </button>
 
-<!-- Spending history -->
+<!-- SPENDING HISTORY -->
 
 <section class="history">
 
@@ -975,6 +800,41 @@ type="search"
 placeholder="Search spending...">
 
 <div id="historyList"></div>
+
+</div>
+
+</section>
+
+<!-- SPENDING OVERVIEW -->
+
+<section class="graphs">
+
+<div class="graphhead">
+
+<div class="graphtitle">
+📊 Spending Overview
+</div>
+
+<button
+class="graphtoggle"
+id="graphsToggle"
+aria-label="Expand spending overview"
+aria-expanded="false">
+›
+</button>
+
+</div>
+
+<div
+class="graphbody"
+id="graphsBody"
+style="display:none">
+
+<div class="graphboxtitle">
+Spending by Category
+</div>
+
+<div id="categoryGraph"></div>
 
 </div>
 
@@ -1116,6 +976,8 @@ current
 
 }
 
+/* Update dashboard without rebuilding inputs */
+
 function updateDashboard(){
 
 let allocated=0;
@@ -1123,7 +985,8 @@ let spent=0;
 
 data[current].forEach(c=>{
 
-const s=c.items.reduce(
+const s=
+c.items.reduce(
 (a,x)=>
 a+
 Math.max(
@@ -1209,6 +1072,8 @@ progressBar.style.background=
 
 }
 
+/* Make missing months */
+
 function ensureMonth(){
 
 if(!data[current]){
@@ -1225,6 +1090,8 @@ items:[]
 }
 
 }
+
+/* Change month */
 
 function changeMonth(direction){
 
@@ -1250,6 +1117,8 @@ render();
 
 }
 
+/* Category status */
+
 function getStatus(c,spent){
 
 if(c.allocated===null)
@@ -1273,6 +1142,8 @@ return "orange";
 return "green";
 
 }
+
+/* Render categories */
 
 function render(){
 
@@ -1490,7 +1361,8 @@ amountInput.addEventListener(
 "input",
 e=>{
 
-x.amount=Math.max(
+x.amount=
+Math.max(
 0,
 Number(e.target.value)||0
 );
@@ -1550,7 +1422,7 @@ newSpent
 
 updateDashboard();
 
-renderGraphs();
+renderCategoryGraph();
 
 });
 
@@ -1562,7 +1434,7 @@ x.desc=e.target.value;
 
 persist();
 
-renderGraphs();
+renderCategoryGraph();
 
 });
 
@@ -1597,7 +1469,7 @@ c.name=e.target.value;
 
 persist();
 
-renderGraphs();
+renderCategoryGraph();
 
 });
 
@@ -1661,8 +1533,6 @@ spentNow
 
 updateDashboard();
 
-renderGraphs();
-
 });
 
 sec.querySelector(
@@ -1701,19 +1571,23 @@ cats.appendChild(sec);
 
 document.getElementById(
 "monthTitle"
-).textContent=current;
+).textContent=
+current;
 
 document.getElementById(
 "monthName"
-).textContent=current;
+).textContent=
+current;
 
 updateDashboard();
 
-renderGraphs();
+renderCategoryGraph();
 
 renderHistory();
 
 }
+
+/* Category status update */
 
 function updateCategoryStatus(
 element,
@@ -1740,15 +1614,7 @@ status
 
 }
 
-/* Graph rendering */
-
-function renderGraphs(){
-
-renderCategoryGraph();
-
-renderTimeGraph();
-
-}
+/* Spending graph */
 
 function renderCategoryGraph(){
 
@@ -1777,7 +1643,9 @@ Number(x.amount)||0
 )
 
 }))
-.filter(x=>x.spent>0)
+.filter(
+x=>x.spent>0
+)
 .sort(
 (a,b)=>b.spent-a.spent
 );
@@ -1795,10 +1663,13 @@ return;
 
 const max=
 Math.max(
-...rows.map(x=>x.spent)
+...rows.map(
+x=>x.spent
+)
 );
 
-rows.forEach(x=>{
+rows.forEach(
+x=>{
 
 const row=
 document.createElement(
@@ -1838,9 +1709,12 @@ fill.className=
 fill.style.width=
 (max>0
 ?(x.spent/max)*100
-:0)+"%";
+:0
+)+"%";
 
-track.appendChild(fill);
+track.appendChild(
+fill
+);
 
 const value=
 document.createElement(
@@ -1853,245 +1727,27 @@ value.className=
 value.textContent=
 money(x.spent);
 
-row.appendChild(label);
-
-row.appendChild(track);
-
-row.appendChild(value);
-
-container.appendChild(row);
-
-});
-
-}
-
-function renderTimeGraph(){
-
-const svg=
-document.getElementById(
-"chartSvg"
-);
-
-const line=
-document.getElementById(
-"chartLine"
-);
-
-const area=
-document.getElementById(
-"chartArea"
-);
-
-const labels=
-document.getElementById(
-"chartLabels"
-);
-
-const maxLabel=
-document.getElementById(
-"chartMax"
-);
-
-if(!svg||!line||!area)
-return;
-
-const transactions=[];
-
-data[current].forEach(c=>{
-
-c.items.forEach(x=>{
-
-if(x.date){
-
-transactions.push({
-
-date:x.date,
-
-amount:
-Math.max(
-0,
-Number(x.amount)||0
-)
-
-});
-
-}
-
-});
-
-});
-
-labels.innerHTML="";
-
-if(!transactions.length){
-
-line.setAttribute(
-"points",
-""
-);
-
-area.setAttribute(
-"points",
-""
-);
-
-maxLabel.textContent="£0";
-
-const empty=
-document.createElement(
-"div"
-);
-
-empty.className=
-"graphempty";
-
-empty.textContent=
-"No dated spending recorded yet.";
-
-return;
-
-}
-
-transactions.sort(
-(a,b)=>
-a.date.localeCompare(
-b.date
-)
-);
-
-const totals={};
-
-transactions.forEach(x=>{
-
-if(!totals[x.date])
-totals[x.date]=0;
-
-totals[x.date]+=x.amount;
-
-});
-
-const dates=
-Object.keys(totals).sort();
-
-let running=0;
-
-const points=[];
-
-dates.forEach(date=>{
-
-running+=totals[date];
-
-points.push({
-
-date,
-
-value:running
-
-});
-
-});
-
-const max=
-Math.max(
-1,
-...points.map(x=>x.value)
-);
-
-maxLabel.textContent=
-money(max);
-
-points.forEach(
-(p,i)=>{
-
-const x=
-dates.length===1
-?50
-:(i/(dates.length-1))*100;
-
-const y=
-100-(p.value/max)*100;
-
-points[i].x=x;
-
-points[i].y=y;
-
-});
-
-line.setAttribute(
-"points",
-points
-.map(p=>
-`${p.x},${p.y}`
-)
-.join(" ")
-);
-
-area.setAttribute(
-"points",
-[
-...points.map(
-p=>`${p.x},${p.y}`
-),
-`${points[points.length-1].x},100`,
-`${points[0].x},100`
-].join(" ")
-);
-
-let labelIndexes=[];
-
-if(points.length<=5){
-
-labelIndexes=
-points.map(
-(_,i)=>i
-);
-
-}else{
-
-labelIndexes=[
-0,
-Math.floor(
-(points.length-1)/2
-),
-points.length-1
-];
-
-}
-
-labelIndexes.forEach(i=>{
-
-const item=
-points[i];
-
-const label=
-document.createElement(
-"div"
-);
-
-label.className=
-"chartlabel";
-
-const d=
-new Date(
-item.date+"T00:00:00"
-);
-
-label.textContent=
-d.toLocaleDateString(
-"en-GB",
-{
-day:"numeric",
-month:"short"
-}
-);
-
-labels.appendChild(
+row.appendChild(
 label
 );
 
+row.appendChild(
+track
+);
+
+row.appendChild(
+value
+);
+
+container.appendChild(
+row
+);
+
 });
 
 }
+
+/* Spending history */
 
 function renderHistory(){
 
@@ -2286,15 +1942,21 @@ ${money(x.amount)}
 
 `;
 
-group.appendChild(row);
+group.appendChild(
+row
+);
 
 });
 
-list.appendChild(group);
+list.appendChild(
+group
+);
 
 });
 
 }
+
+/* Add spending */
 
 function openAdd(ci){
 
@@ -2449,7 +2111,7 @@ bg.querySelector(
 
 }
 
-/* Graph open/close */
+/* Spending Overview open/close */
 
 const graphsToggle=
 document.getElementById(
@@ -2521,6 +2183,8 @@ renderHistory();
 
 });
 
+/* Month buttons */
+
 document.getElementById(
 "prevMonth"
 ).onclick=
@@ -2530,6 +2194,8 @@ document.getElementById(
 "nextMonth"
 ).onclick=
 ()=>changeMonth(1);
+
+/* Add category */
 
 document.getElementById(
 "addcat"
@@ -2551,6 +2217,8 @@ persist();
 render();
 
 };
+
+/* Start app */
 
 render();
 
