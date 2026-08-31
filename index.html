@@ -171,7 +171,7 @@ border-radius:99px;
 transition:width .25s ease,background .25s ease
 }
 
-/* Category status colours */
+/* Categories */
 
 .cat{
 background:#fff;
@@ -316,6 +316,109 @@ color:#6b7280
 .negative{
 color:#b91c1c
 }
+
+/* Spending history */
+
+.history{
+background:#fff;
+border-radius:20px;
+padding:15px;
+margin:12px 0;
+box-shadow:0 2px 12px #00000009
+}
+
+.historyhead{
+display:flex;
+align-items:center;
+gap:8px
+}
+
+.historytitle{
+font-size:19px;
+font-weight:700;
+flex:1
+}
+
+.historytoggle{
+width:38px;
+height:38px;
+padding:0;
+background:#f3f4f6;
+color:#6b7280;
+font-size:20px;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+.historybody{
+margin-top:12px
+}
+
+.historysearch{
+width:100%;
+border:1px solid #e5e7eb;
+background:#f8fafc;
+border-radius:12px;
+padding:10px 12px;
+margin-bottom:12px;
+outline:none
+}
+
+.historygroup{
+margin-bottom:14px
+}
+
+.historydate{
+font-size:11px;
+font-weight:700;
+color:#6b7280;
+text-transform:uppercase;
+letter-spacing:.3px;
+margin-bottom:5px
+}
+
+.historyitem{
+display:flex;
+align-items:center;
+gap:8px;
+padding:9px 0;
+border-bottom:1px solid #f1f5f9
+}
+
+.historyitem:last-child{
+border-bottom:0
+}
+
+.historydesc{
+flex:1;
+min-width:0
+}
+
+.historydesc strong{
+display:block;
+font-size:14px;
+font-weight:650
+}
+
+.historycat{
+font-size:11px;
+color:#9ca3af;
+margin-top:2px
+}
+
+.historyamount{
+font-size:14px;
+font-weight:700
+}
+
+.historyempty{
+font-size:13px;
+color:#9ca3af;
+padding:8px 0
+}
+
+/* Modal */
 
 .modalbg{
 position:fixed;
@@ -508,6 +611,41 @@ Budget used
 ＋ Add category
 </button>
 
+<section class="history">
+
+<div class="historyhead">
+
+<div class="historytitle">
+Spending History
+</div>
+
+<button
+class="historytoggle"
+id="historyToggle"
+aria-label="Expand spending history"
+aria-expanded="false">
+›
+</button>
+
+</div>
+
+<div
+class="historybody"
+id="historyBody"
+style="display:none">
+
+<input
+class="historysearch"
+id="historySearch"
+type="search"
+placeholder="Search spending...">
+
+<div id="historyList"></div>
+
+</div>
+
+</section>
+
 </main>
 
 <script>
@@ -552,7 +690,11 @@ data[current]=seed.map(([name,allocated,items])=>({
 
 name,
 allocated,
-items:items.map(([amount,desc])=>({amount,desc}))
+items:items.map(([amount,desc])=>({
+amount,
+desc,
+date:null
+}))
 
 }));
 
@@ -937,6 +1079,164 @@ progressBar.style.background="#16a34a";
 
 }
 
+renderHistory();
+
+}
+
+function renderHistory(){
+
+const list=document.getElementById("historyList");
+
+const search=document.getElementById("historySearch");
+
+if(!list)
+return;
+
+const query=(search?.value||"").trim().toLowerCase();
+
+let transactions=[];
+
+data[current].forEach(c=>{
+
+c.items.forEach(x=>{
+
+transactions.push({
+
+amount:Number(x.amount)||0,
+
+desc:x.desc||"Spending",
+
+category:c.name||"Category",
+
+date:x.date||null
+
+});
+
+});
+
+});
+
+if(query){
+
+transactions=transactions.filter(x=>
+
+x.desc.toLowerCase().includes(query) ||
+
+x.category.toLowerCase().includes(query)
+
+);
+
+}
+
+transactions.sort((a,b)=>{
+
+if(!a.date && !b.date)
+return 0;
+
+if(!a.date)
+return 1;
+
+if(!b.date)
+return -1;
+
+return b.date.localeCompare(a.date);
+
+});
+
+list.innerHTML="";
+
+if(!transactions.length){
+
+list.innerHTML=`
+
+<div class="historyempty">
+No spending found.
+</div>
+
+`;
+
+return;
+
+}
+
+const groups={};
+
+transactions.forEach(x=>{
+
+const key=x.date||"unknown";
+
+if(!groups[key])
+groups[key]=[];
+
+groups[key].push(x);
+
+});
+
+Object.keys(groups).forEach(date=>{
+
+const group=document.createElement("div");
+
+group.className="historygroup";
+
+const heading=document.createElement("div");
+
+heading.className="historydate";
+
+if(date==="unknown"){
+
+heading.textContent="Date not recorded";
+
+}else{
+
+const d=new Date(date+"T00:00:00");
+
+heading.textContent=d.toLocaleDateString(
+"en-GB",
+{
+weekday:"long",
+day:"numeric",
+month:"long"
+}
+);
+
+}
+
+group.appendChild(heading);
+
+groups[date].forEach(x=>{
+
+const row=document.createElement("div");
+
+row.className="historyitem";
+
+row.innerHTML=`
+
+<div class="historydesc">
+
+<strong>
+${esc(x.desc)}
+</strong>
+
+<div class="historycat">
+${esc(x.category)}
+</div>
+
+</div>
+
+<div class="historyamount">
+${money(x.amount)}
+</div>
+
+`;
+
+group.appendChild(row);
+
+});
+
+list.appendChild(group);
+
+});
+
 }
 
 function openAdd(ci){
@@ -1038,7 +1338,9 @@ c.items.push({
 
 amount,
 
-desc:d.value.trim()||"Spending"
+desc:d.value.trim()||"Spending",
+
+date:new Date().toISOString().split("T")[0]
 
 });
 
@@ -1058,6 +1360,34 @@ bg.querySelector("#save").click();
 });
 
 }
+
+const historyToggle=
+document.getElementById("historyToggle");
+
+const historyBody=
+document.getElementById("historyBody");
+
+historyToggle.onclick=()=>{
+
+const open=historyBody.style.display!=="none";
+
+historyBody.style.display=open?"none":"block";
+
+historyToggle.textContent=open?"›":"⌄";
+
+historyToggle.setAttribute(
+"aria-expanded",
+String(!open)
+);
+
+};
+
+document.getElementById("historySearch")
+.addEventListener("input",()=>{
+
+renderHistory();
+
+});
 
 document.getElementById("prevMonth")
 .onclick=()=>changeMonth(-1);
