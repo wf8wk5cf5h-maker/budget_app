@@ -73,8 +73,6 @@ font-weight:750;
 margin-top:2px
 }
 
-/* Prevent iPhone input zoom */
-
 select,
 input,
 button{
@@ -192,6 +190,157 @@ width:0%;
 background:#16a34a;
 border-radius:99px;
 transition:width .25s ease,background .25s ease
+}
+
+/* Cloudflare connection */
+
+.connection{
+margin-top:14px;
+display:flex;
+align-items:center;
+gap:8px
+}
+
+.connection-status{
+flex:1;
+font-size:12px;
+color:#6b7280
+}
+
+.connection-status.connected{
+color:#15803d
+}
+
+.connection-status.error{
+color:#b91c1c
+}
+
+.connection button{
+background:#f3f4f6;
+color:#374151;
+padding:8px 11px
+}
+
+/* Pending expenses */
+
+.pending{
+background:#fff;
+border-radius:20px;
+padding:15px;
+margin:12px 0;
+box-shadow:0 2px 12px #00000009;
+border-left:5px solid #6366f1
+}
+
+.pendinghead{
+display:flex;
+align-items:center;
+gap:8px
+}
+
+.pendingtitle{
+font-size:19px;
+font-weight:700;
+flex:1
+}
+
+.pending-count{
+font-size:12px;
+font-weight:700;
+background:#eef2ff;
+color:#4f46e5;
+border-radius:99px;
+padding:5px 8px
+}
+
+.pendingrefresh{
+width:38px;
+height:38px;
+padding:0;
+background:#f3f4f6;
+color:#6b7280;
+font-size:18px;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+.pendingbody{
+margin-top:12px
+}
+
+.pendingitem{
+background:#f8fafc;
+border-radius:15px;
+padding:13px;
+margin:9px 0
+}
+
+.pendingtop{
+display:flex;
+align-items:center;
+gap:8px
+}
+
+.pendingmerchant{
+font-size:15px;
+font-weight:700;
+flex:1;
+min-width:0;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap
+}
+
+.pendingamount{
+font-size:16px;
+font-weight:800
+}
+
+.pendingdate{
+font-size:11px;
+color:#9ca3af;
+margin-top:3px
+}
+
+.pendingcontrols{
+display:flex;
+gap:7px;
+margin-top:11px
+}
+
+.pendingcategory{
+flex:1;
+min-width:0;
+border:1px solid #e5e7eb;
+background:white;
+border-radius:11px;
+padding:9px
+}
+
+.pendingapprove{
+background:#111827;
+color:white;
+padding:9px 11px;
+font-weight:650
+}
+
+.pendingdismiss{
+background:#f3f4f6;
+color:#6b7280;
+padding:9px 10px
+}
+
+.pendingempty{
+font-size:13px;
+color:#9ca3af;
+padding:7px 0
+}
+
+.pendingmessage{
+font-size:12px;
+color:#6b7280;
+padding:5px 0
 }
 
 /* Categories */
@@ -630,6 +779,15 @@ width:82px
 width:58px
 }
 
+.pendingcontrols{
+flex-wrap:wrap
+}
+
+.pendingcategory{
+width:100%;
+flex:auto
+}
+
 }
 
 </style>
@@ -752,7 +910,65 @@ id="progressBar">
 
 </div>
 
+<div class="connection">
+
+<div
+class="connection-status"
+id="connectionStatus">
+Cloudflare not connected
 </div>
+
+<button id="connectionButton">
+☁ Connect
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- PENDING EXPENSES -->
+
+<section
+class="pending"
+id="pendingSection"
+style="display:none">
+
+<div class="pendinghead">
+
+<div class="pendingtitle">
+Pending Expenses
+</div>
+
+<div
+class="pending-count"
+id="pendingCount">
+0
+</div>
+
+<button
+class="pendingrefresh"
+id="pendingRefresh"
+aria-label="Refresh pending expenses">
+↻
+</button>
+
+</div>
+
+<div
+class="pendingbody"
+id="pendingBody">
+
+<div
+class="pendingmessage"
+id="pendingMessage">
+Loading...
+</div>
+
+<div id="pendingList"></div>
 
 </div>
 
@@ -908,6 +1124,16 @@ null,
 ]
 ];
 
+/* Cloudflare Worker */
+
+const CLOUDFLARE_URL=
+"https://steep-dust-1fc8.kghsjfngd2.workers.dev";
+
+const TOKEN_KEY=
+"henryBudgetCloudflareToken";
+
+/* Local budget data */
+
 let data=
 JSON.parse(
 localStorage.getItem("henryBudgetV1")||"null"
@@ -959,8 +1185,7 @@ c=>({
 '"':"&quot;",
 "'":"&#39;"
 
-}[c])
-);
+}[c]));
 
 function persist(){
 
@@ -976,7 +1201,552 @@ current
 
 }
 
-/* Update dashboard without rebuilding inputs */
+/* --------------------------------------------------
+   Cloudflare
+-------------------------------------------------- */
+
+function getToken(){
+
+return localStorage.getItem(
+TOKEN_KEY
+)||"";
+
+}
+
+function setConnectionStatus(
+message,
+type=""
+){
+
+const el=
+document.getElementById(
+"connectionStatus"
+);
+
+el.textContent=
+message;
+
+el.className=
+"connection-status "+type;
+
+}
+
+function openConnectionModal(){
+
+const bg=
+document.createElement(
+"div"
+);
+
+bg.className=
+"modalbg";
+
+bg.innerHTML=`
+
+<div
+class="modal"
+role="dialog"
+aria-modal="true">
+
+<h2>
+Connect Cloudflare
+</h2>
+
+<p>
+Enter your Budget API secret. It stays on this device and is not written into the website.
+</p>
+
+<label>
+Budget API secret
+
+<input
+id="cloudflareToken"
+type="password"
+autocomplete="off"
+placeholder="Enter your secret">
+
+</label>
+
+<div class="actions">
+
+<button
+class="secondary"
+id="cancelConnection">
+Cancel
+</button>
+
+<button
+class="primary"
+id="saveConnection">
+Connect
+</button>
+
+</div>
+
+</div>
+`;
+
+document.body.appendChild(
+bg
+);
+
+const input=
+bg.querySelector(
+"#cloudflareToken"
+);
+
+input.value=
+getToken();
+
+setTimeout(
+()=>input.focus(),
+50
+);
+
+bg.querySelector(
+"#cancelConnection"
+).onclick=
+()=>bg.remove();
+
+bg.onclick=e=>{
+
+if(e.target===bg)
+bg.remove();
+
+};
+
+bg.querySelector(
+"#saveConnection"
+).onclick=
+async()=>{
+
+const token=
+input.value.trim();
+
+if(!token){
+
+input.focus();
+
+return;
+
+}
+
+localStorage.setItem(
+TOKEN_KEY,
+token
+);
+
+bg.remove();
+
+await loadPending();
+
+};
+
+input.addEventListener(
+"keydown",
+e=>{
+
+if(e.key==="Enter")
+bg.querySelector(
+"#saveConnection"
+).click();
+
+});
+
+}
+
+async function loadPending(){
+
+const token=
+getToken();
+
+if(!token){
+
+document.getElementById(
+"pendingSection"
+).style.display=
+"none";
+
+setConnectionStatus(
+"Cloudflare not connected"
+);
+
+return;
+
+}
+
+setConnectionStatus(
+"Connecting..."
+);
+
+try{
+
+const response=
+await fetch(
+CLOUDFLARE_URL+
+"/pending",
+{
+method:"GET",
+headers:{
+"X-Budget-Token":
+token
+}
+}
+);
+
+if(!response.ok){
+
+if(response.status===401){
+
+setConnectionStatus(
+"Incorrect secret",
+"error"
+);
+
+}else{
+
+setConnectionStatus(
+"Cloudflare error",
+"error"
+);
+
+}
+
+document.getElementById(
+"pendingSection"
+).style.display=
+"none";
+
+return;
+
+}
+
+const result=
+await response.json();
+
+const payments=
+result.payments||[];
+
+setConnectionStatus(
+"Cloudflare connected",
+"connected"
+);
+
+renderPending(
+payments
+);
+
+}catch(error){
+
+console.error(error);
+
+setConnectionStatus(
+"Connection failed",
+"error"
+);
+
+document.getElementById(
+"pendingSection"
+).style.display=
+"none";
+
+}
+
+}
+
+function formatPendingDate(
+date
+){
+
+if(!date)
+return "";
+
+const d=
+new Date(
+date+
+"T00:00:00"
+);
+
+if(isNaN(d.getTime()))
+return date;
+
+return d.toLocaleDateString(
+"en-GB",
+{
+day:"numeric",
+month:"short",
+year:"numeric"
+}
+);
+
+}
+
+function renderPending(
+payments
+){
+
+const section=
+document.getElementById(
+"pendingSection"
+);
+
+const list=
+document.getElementById(
+"pendingList"
+);
+
+const count=
+document.getElementById(
+"pendingCount"
+);
+
+const message=
+document.getElementById(
+"pendingMessage"
+);
+
+count.textContent=
+payments.length;
+
+if(!payments.length){
+
+section.style.display=
+"none";
+
+return;
+
+}
+
+section.style.display=
+"block";
+
+message.textContent=
+"Choose a category for each Apple Pay transaction.";
+
+list.innerHTML="";
+
+payments.forEach(
+payment=>{
+
+const item=
+document.createElement(
+"div"
+);
+
+item.className=
+"pendingitem";
+
+const categoryOptions=
+data[current].map(
+(c,index)=>`
+
+<option value="${index}">
+${esc(c.name||"Category")}
+</option>
+
+`
+).join("");
+
+item.innerHTML=`
+
+<div class="pendingtop">
+
+<div class="pendingmerchant">
+${esc(payment.merchant)}
+</div>
+
+<div class="pendingamount">
+${money(payment.amount)}
+</div>
+
+</div>
+
+<div class="pendingdate">
+${formatPendingDate(payment.date)}
+</div>
+
+<div class="pendingcontrols">
+
+<select
+class="pendingcategory">
+
+<option value="">
+Choose category...
+</option>
+
+${categoryOptions}
+
+</select>
+
+<button
+class="pendingapprove">
+Add
+</button>
+
+<button
+class="pendingdismiss">
+×
+</button>
+
+</div>
+`;
+
+const select=
+item.querySelector(
+".pendingcategory"
+);
+
+item.querySelector(
+".pendingapprove"
+).onclick=
+()=>approvePending(
+payment,
+select.value
+);
+
+item.querySelector(
+".pendingdismiss"
+).onclick=
+()=>dismissPending(
+payment.id
+);
+
+list.appendChild(
+item
+);
+
+});
+
+}
+
+async function approvePending(
+payment,
+categoryIndex
+){
+
+if(categoryIndex===""){
+
+alert(
+"Please choose a category first."
+);
+
+return;
+
+}
+
+const category=
+data[current][
+Number(categoryIndex)
+];
+
+if(!category)
+return;
+
+category.items.push({
+
+amount:
+Number(payment.amount)||0,
+
+desc:
+payment.merchant||
+"Apple Pay",
+
+date:
+payment.date||
+new Date()
+.toISOString()
+.split("T")[0]
+
+});
+
+persist();
+
+const success=
+await deletePending(
+payment.id
+);
+
+if(!success){
+
+category.items.pop();
+
+persist();
+
+return;
+
+}
+
+render();
+
+await loadPending();
+
+}
+
+async function dismissPending(
+id
+){
+
+await deletePending(id);
+
+await loadPending();
+
+}
+
+async function deletePending(
+id
+){
+
+const token=
+getToken();
+
+if(!token)
+return false;
+
+try{
+
+const response=
+await fetch(
+CLOUDFLARE_URL+
+"/pending/"+
+encodeURIComponent(id),
+{
+method:"DELETE",
+headers:{
+"X-Budget-Token":
+token
+}
+}
+);
+
+if(!response.ok){
+
+alert(
+"Couldn't update Cloudflare."
+);
+
+return false;
+
+}
+
+return true;
+
+}catch(error){
+
+console.error(error);
+
+alert(
+"Couldn't connect to Cloudflare."
+);
+
+return false;
+
+}
+
+}
+
+/* --------------------------------------------------
+   Dashboard
+-------------------------------------------------- */
 
 function updateDashboard(){
 
@@ -1072,7 +1842,9 @@ progressBar.style.background=
 
 }
 
-/* Make missing months */
+/* --------------------------------------------------
+   Make missing months
+-------------------------------------------------- */
 
 function ensureMonth(){
 
@@ -1091,9 +1863,13 @@ items:[]
 
 }
 
-/* Change month */
+/* --------------------------------------------------
+   Change month
+-------------------------------------------------- */
 
-function changeMonth(direction){
+function changeMonth(
+direction
+){
 
 let index=
 months.indexOf(current);
@@ -1117,9 +1893,14 @@ render();
 
 }
 
-/* Category status */
+/* --------------------------------------------------
+   Category status
+-------------------------------------------------- */
 
-function getStatus(c,spent){
+function getStatus(
+c,
+spent
+){
 
 if(c.allocated===null)
 return "";
@@ -1143,7 +1924,9 @@ return "green";
 
 }
 
-/* Render categories */
+/* --------------------------------------------------
+   Render categories
+-------------------------------------------------- */
 
 function render(){
 
@@ -1587,7 +2370,9 @@ renderHistory();
 
 }
 
-/* Category status update */
+/* --------------------------------------------------
+   Category status update
+-------------------------------------------------- */
 
 function updateCategoryStatus(
 element,
@@ -1614,7 +2399,9 @@ status
 
 }
 
-/* Spending graph */
+/* --------------------------------------------------
+   Spending graph
+-------------------------------------------------- */
 
 function renderCategoryGraph(){
 
@@ -1747,7 +2534,9 @@ row
 
 }
 
-/* Spending history */
+/* --------------------------------------------------
+   Spending history
+-------------------------------------------------- */
 
 function renderHistory(){
 
@@ -1956,7 +2745,9 @@ group
 
 }
 
-/* Add spending */
+/* --------------------------------------------------
+   Add spending
+-------------------------------------------------- */
 
 function openAdd(ci){
 
@@ -2111,7 +2902,9 @@ bg.querySelector(
 
 }
 
-/* Spending Overview open/close */
+/* --------------------------------------------------
+   Spending Overview
+-------------------------------------------------- */
 
 const graphsToggle=
 document.getElementById(
@@ -2142,7 +2935,9 @@ String(!open)
 
 };
 
-/* History open/close */
+/* --------------------------------------------------
+   History
+-------------------------------------------------- */
 
 const historyToggle=
 document.getElementById(
@@ -2183,7 +2978,9 @@ renderHistory();
 
 });
 
-/* Month buttons */
+/* --------------------------------------------------
+   Month buttons
+-------------------------------------------------- */
 
 document.getElementById(
 "prevMonth"
@@ -2195,7 +2992,9 @@ document.getElementById(
 ).onclick=
 ()=>changeMonth(1);
 
-/* Add category */
+/* --------------------------------------------------
+   Add category
+-------------------------------------------------- */
 
 document.getElementById(
 "addcat"
@@ -2218,9 +3017,27 @@ render();
 
 };
 
-/* Start app */
+/* --------------------------------------------------
+   Cloudflare buttons
+-------------------------------------------------- */
+
+document.getElementById(
+"connectionButton"
+).onclick=
+()=>openConnectionModal();
+
+document.getElementById(
+"pendingRefresh"
+).onclick=
+()=>loadPending();
+
+/* --------------------------------------------------
+   Start app
+-------------------------------------------------- */
 
 render();
+
+loadPending();
 
 </script>
 
